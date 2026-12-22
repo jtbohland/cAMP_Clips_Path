@@ -128,7 +128,7 @@ export default function LibraryPage() {
   useEffect(() => {
     if (sdrTestMode && viewer && viewer.role !== "SDR") {
       setViewer({
-        id: "c618622d-0a80-45c4-980b-8490331327ae",
+        id: "2b06d4e0-e581-4426-adb7-f6be7c60e4e4",
         email: "sdr-test@test.local",
         name: "SDR Test Viewer",
         role: "SDR",
@@ -142,6 +142,8 @@ export default function LibraryPage() {
         name: "VP Test Viewer",
         role: "SDR>Velocity Promo",
         isAdmin: true,
+        // Path Viewers stay view-only while previewing the Promo path
+        isPathViewer: viewer.isPathViewer ?? false,
       });
       localStorage.setItem("cliptracker_viewer", JSON.stringify(viewer));
     } else if (!sdrTestMode && !vpTestMode && (viewer?.email === "sdr-test@test.local" || viewer?.email === "vp-test@test.local")) {
@@ -170,7 +172,7 @@ export default function LibraryPage() {
       // Save current viewer to sessionStorage and swap to SDR test identity
       sessionStorage.setItem(SDR_SAVED_KEY, JSON.stringify(viewer));
       setViewer({
-        id: "c618622d-0a80-45c4-980b-8490331327ae",
+        id: "2b06d4e0-e581-4426-adb7-f6be7c60e4e4",
         email: "sdr-test@test.local",
         name: "SDR Test Viewer",
         role: "SDR",
@@ -206,6 +208,8 @@ export default function LibraryPage() {
         name: "VP Test Viewer",
         role: "SDR>Velocity Promo",
         isAdmin: true,
+        // Path Viewers stay view-only while previewing the Promo path
+        isPathViewer: viewer?.isPathViewer ?? false,
       });
       localStorage.setItem("cliptracker_viewer", JSON.stringify(viewer));
       setVpTestMode(true);
@@ -421,6 +425,40 @@ export default function LibraryPage() {
           <option value="week3">🧗 Week 3</option>
           <option value="summit">🏔️ Summit</option>
         </select>
+      </div>
+    </div>
+  );
+
+  // Path Viewer toolbar — view-only managers switch between their SDR path and the Promo path.
+  // No registration preview, Modal Museum, or test emails.
+  const pathViewerToolbar = (
+    <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 mb-2 flex items-center gap-3 flex-wrap">
+      <div className="flex items-center gap-1.5">
+        <span className="text-sm">👀</span>
+        <span className="text-xs font-semibold text-indigo-900">Path Viewer</span>
+        <span className="text-[10px] text-indigo-500">Explore each path (view-only)</span>
+      </div>
+      <div className="flex items-center gap-1.5 ml-auto">
+        <button
+          onClick={() => { if (vpTestMode) handleToggleVpTest(); }}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+            !vpTestMode
+              ? "bg-indigo-600 text-white shadow-sm"
+              : "bg-white text-gray-600 border border-gray-300 hover:bg-gray-100"
+          }`}
+        >
+          👣 SDR Path
+        </button>
+        <button
+          onClick={() => { if (!vpTestMode) handleToggleVpTest(); }}
+          className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+            vpTestMode
+              ? "bg-indigo-600 text-white shadow-sm"
+              : "bg-white text-gray-600 border border-gray-300 hover:bg-gray-100"
+          }`}
+        >
+          🦅 Promo Path
+        </button>
       </div>
     </div>
   );
@@ -1622,7 +1660,7 @@ export default function LibraryPage() {
           {/* Admin toolbar — Approach */}
           {viewer.isAdmin && (
             <div className="max-w-4xl mx-auto w-full px-6 pt-4">
-              {adminToolbar}
+              {viewer.isPathViewer ? pathViewerToolbar : adminToolbar}
             </div>
           )}
           {/* Hero banner — welcome only (no XP during Approach) */}
@@ -1673,7 +1711,7 @@ export default function LibraryPage() {
       ) : (
       <div className="flex flex-col gap-4 p-6 max-w-4xl mx-auto w-full flex-1 overflow-auto">
         {/* Admin toolbar — Ascent */}
-        {viewer.isAdmin && adminToolbar}
+        {viewer.isAdmin && (viewer.isPathViewer ? pathViewerToolbar : adminToolbar)}
 
         {/* Hero banner — daily welcome + XP Progress Bar */}
         <CampHeroBanner showXp={!ascentTestMode} />

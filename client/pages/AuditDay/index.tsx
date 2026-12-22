@@ -78,7 +78,7 @@ export default function AuditDayPage() {
   }, { enabled: !!topicKey });
 
   // Audit closed (deadline passed / no open cycle) → SMEs are read-only; admins can still edit
-  const isAdmin = viewer?.isAdmin === true || viewer?.role === "Admin";
+  const isAdmin = (viewer?.isAdmin === true || viewer?.role === "Admin") && !viewer?.isPathViewer;
   const auditLocked = data?.auditLocked === true;
   const readOnly = signedOff || (auditLocked && !isAdmin);
 

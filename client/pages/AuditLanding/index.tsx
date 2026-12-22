@@ -14,7 +14,7 @@ import AuditClosedBanner from "@/components/audit/AuditClosedBanner";
 export default function AuditLandingPage() {
   const { viewer } = useViewer();
   const navigate = useNavigate();
-  const isAdmin = viewer?.isAdmin === true || viewer?.role === "Admin";
+  const isAdmin = (viewer?.isAdmin === true || viewer?.role === "Admin") && !viewer?.isPathViewer;
 
   const { data, loading, fetching, isError, error } = useApiData("GetAuditLanding", {
     viewerId: viewer?.id ?? "",
