@@ -15,6 +15,11 @@ export default function TopNav() {
   const location = useLocation();
   const { viewer } = useViewer();
 
+  // Path Viewers (view-only managers) never see the Admin tab
+  const visibleTabs = viewer?.isPathViewer
+    ? NAV_TABS.filter((tab) => tab.path !== "/analytics")
+    : NAV_TABS;
+
   const isActive = (path: string) =>
     location.pathname === path || location.pathname.startsWith(path + "/");
 
@@ -62,7 +67,7 @@ export default function TopNav() {
       {showTabs ? (
         <div className="flex justify-center pb-2">
           <nav className="flex items-center gap-1 bg-gray-50/50 rounded-xl p-1">
-            {NAV_TABS.map((tab) => (
+            {visibleTabs.map((tab) => (
               <button
                 key={tab.path}
                 onClick={() => navigate(tab.path)}

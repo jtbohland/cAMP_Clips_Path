@@ -8,6 +8,8 @@ export type Viewer = {
   name: string;
   role: string;
   isAdmin?: boolean;
+  /** View-only manager: sees SDR + Promo paths, no Admin tab or admin tools */
+  isPathViewer?: boolean;
 };
 
 type ViewerContextType = {
@@ -53,6 +55,7 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
         name: autoLookupData.viewer.name,
         role: autoLookupData.viewer.role,
         isAdmin: autoLookupData.viewer.isAdmin ?? false,
+        isPathViewer: autoLookupData.viewer.isPathViewer ?? false,
       };
       setViewerState(v);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(v));
@@ -99,6 +102,7 @@ export function ViewerProvider({ children }: { children: ReactNode }) {
             name: lookupResult.viewer.name,
             role: lookupResult.viewer.role,
             isAdmin: lookupResult.viewer.isAdmin ?? false,
+            isPathViewer: lookupResult.viewer.isPathViewer ?? false,
           };
           setViewerState(refreshed);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(refreshed));

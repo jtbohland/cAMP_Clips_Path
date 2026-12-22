@@ -162,7 +162,7 @@ export default api({
     // Admin only — verified server-side from the signed-in Superblocks user
     const email = (ctx.user.email ?? "").toLowerCase();
     const admins = await db.query(
-      `SELECT id::text, name FROM cliptracker_v2_viewers WHERE lower(email) = $1 AND COALESCE(is_admin,false) LIMIT 1`,
+      `SELECT id::text, name FROM cliptracker_v2_viewers WHERE lower(email) = $1 AND COALESCE(is_admin,false) AND NOT COALESCE(is_path_viewer,false) LIMIT 1`,
       z.object({ id: z.string(), name: z.string() }),
       [email], { label: "Verify admin" });
     const admin = admins[0];

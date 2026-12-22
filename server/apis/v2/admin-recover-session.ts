@@ -56,7 +56,7 @@ export default api({
     }
 
     const rows = await ctx.integrations.db.query(
-      'SELECT is_admin FROM cliptracker_v2_viewers WHERE email = $1',
+      'SELECT (COALESCE(is_admin, false) AND NOT COALESCE(is_path_viewer, false)) AS is_admin FROM cliptracker_v2_viewers WHERE email = $1',
       AdminCheckSchema,
       [callerEmail],
       { label: 'Check caller is admin' }

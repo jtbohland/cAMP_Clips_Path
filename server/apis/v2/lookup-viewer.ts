@@ -8,6 +8,7 @@ const ViewerSchema = z.object({
   name: z.string(),
   role: z.string(),
   isAdmin: z.boolean(),
+  isPathViewer: z.boolean(),
 });
 
 export default api({
@@ -28,7 +29,7 @@ export default api({
 
   async run(ctx, { email }) {
     const viewers = await ctx.integrations.db.query(
-      "SELECT id, email, name, role, COALESCE(is_admin, false) as \"isAdmin\" FROM cliptracker_v2_viewers WHERE email = $1",
+      "SELECT id, email, name, role, COALESCE(is_admin, false) as \"isAdmin\", COALESCE(is_path_viewer, false) as \"isPathViewer\" FROM cliptracker_v2_viewers WHERE email = $1",
       ViewerSchema,
       [email],
       { label: "Lookup viewer by email" }

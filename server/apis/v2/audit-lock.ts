@@ -61,11 +61,11 @@ export async function getAuditLock(db: PostgresClient): Promise<AuditLockState> 
 
 const AdminRow = z.object({ is_admin: z.boolean() });
 
-/** True when the viewer id belongs to an admin. */
+/** True when the viewer id belongs to an admin. Path Viewers (view-only managers) are not admins here. */
 export async function isAdminViewer(db: PostgresClient, viewerId: string | null | undefined): Promise<boolean> {
   if (!viewerId) return false;
   const rows = await db.query(
-    `SELECT COALESCE(is_admin, false) AS is_admin FROM cliptracker_v2_viewers WHERE id::text = $1 LIMIT 1`,
+    `SELECT (COALESCE(is_admin, false) AND NOT COALESCE(is_path_viewer, false)) AS is_admin FROM cliptracker_v2_viewers WHERE id::text = $1 LIMIT 1`,
     AdminRow,
     [viewerId],
     { label: "Check viewer admin flag" }
